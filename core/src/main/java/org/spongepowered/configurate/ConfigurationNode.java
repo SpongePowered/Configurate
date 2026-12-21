@@ -33,7 +33,6 @@ import java.lang.reflect.Type;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.NoSuchElementException;
 import java.util.function.Supplier;
 import java.util.stream.Collector;
 
@@ -371,15 +370,14 @@ public interface ConfigurationNode {
      * @param type the type to deserialize to
      * @param <V> the type to get
      * @return the value if present and of the proper type
-     * @throws NoSuchElementException if the returned value is null
-     * @throws SerializationException if the value fails to be converted to the
-     *                                requested type
+     * @throws SerializationException if the returned value is null or fails to
+     *                                be converted to the requested type
      * @since 4.1.0
      */
     default <V> V require(final TypeToken<V> type) throws SerializationException {
         final @Nullable V ret = this.get(type);
         if (ret == null) {
-            throw new NoSuchElementException("Node value was null when a non-null node was require()d");
+            throw new SerializationException(this, type.getType(), "Node value was null when a non-null node was require()d");
         }
 
         return ret;
@@ -399,15 +397,14 @@ public interface ConfigurationNode {
      * @param type the type to deserialize to
      * @param <V> the type to get
      * @return the value if present and of the proper type
-     * @throws NoSuchElementException if the returned value is null
-     * @throws SerializationException if the value fails to be converted to the
-     *                                requested type
+     * @throws SerializationException if the returned value is null or fails to
+     *                                be converted to the requested type
      * @since 4.1.0
      */
     default <V> V require(final Class<V> type) throws SerializationException {
         final @Nullable V ret = this.get(type);
         if (ret == null) {
-            throw new NoSuchElementException("Node value was null when a non-null node was require()d");
+            throw new SerializationException(this, type, "Node value was null when a non-null node was require()d");
         }
 
         return ret;
@@ -426,15 +423,14 @@ public interface ConfigurationNode {
      *
      * @param type the type to deserialize to
      * @return the value if present and of the proper type
-     * @throws NoSuchElementException if the returned value is null
-     * @throws SerializationException if the value fails to be converted to the
-     *                                requested type
+     * @throws SerializationException if the returned value is null or fails to
+     *                                be converted to the requested type
      * @since 4.1.0
      */
     default Object require(final Type type) throws SerializationException {
         final @Nullable Object ret = this.get(type);
         if (ret == null) {
-            throw new NoSuchElementException("Node value was null when a non-null node was require()d");
+            throw new SerializationException(this, type, "Node value was null when a non-null node was require()d");
         }
 
         return ret;

@@ -49,6 +49,19 @@ import java.util.stream.IntStream;
 class AbstractConfigurationNodeTest {
 
     @Test
+    void testRequireNullThrowsSerializationException() {
+        final ConfigurationNode node = BasicConfigurationNode.root().node("missing");
+
+        final SerializationException classError = assertThrows(SerializationException.class, () -> node.require(String.class));
+        assertEquals(String.class, classError.expectedType());
+        final SerializationException tokenError = assertThrows(SerializationException.class,
+                () -> node.require(new TypeToken<String>() {}));
+        assertEquals(new TypeToken<String>() {}.getType(), tokenError.expectedType());
+        final SerializationException typeError = assertThrows(SerializationException.class, () -> node.require((Type) Integer.class));
+        assertEquals(Integer.class, typeError.expectedType());
+    }
+
+    @Test
     void testUnattachedNodesTemporary() {
         final ConfigurationNode config = BasicConfigurationNode.root();
         final ConfigurationNode node = config.node("some", "node");
