@@ -18,11 +18,24 @@ package org.spongepowered.configurate.kotlin
 
 import java.net.URL
 import java.util.UUID
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.spongepowered.configurate.AttributedConfigurationNode
 import org.spongepowered.configurate.ScopedConfigurationNode
+import org.spongepowered.configurate.kotlin.extensions.get
 
 class BuildersTest {
+    @Test
+    fun testReadSetOfStrings() {
+        val root = node { setList(String::class.java, listOf("first", "second", "first")) }
+        assertEquals(setOf("first", "second"), root.get<Set<String>>())
+    }
+
+    @Test
+    fun testPrimitiveTokenStaysBoxed() {
+        assertEquals(Int::class.javaObjectType, typeTokenOf<Int>().type)
+    }
+
     @Test
     fun testBuildAttributed() {
         attributed(
