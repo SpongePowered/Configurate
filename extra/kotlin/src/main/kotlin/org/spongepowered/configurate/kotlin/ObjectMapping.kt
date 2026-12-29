@@ -28,10 +28,12 @@ import kotlin.reflect.KProperty
 import kotlin.reflect.KProperty1
 import kotlin.reflect.full.memberProperties
 import kotlin.reflect.full.primaryConstructor
+import kotlin.reflect.javaType
 import kotlin.reflect.jvm.javaConstructor
 import kotlin.reflect.jvm.javaField
 import kotlin.reflect.jvm.javaGetter
 import kotlin.reflect.jvm.javaMethod
+import kotlin.reflect.typeOf
 import org.spongepowered.configurate.ConfigurationNode
 import org.spongepowered.configurate.kotlin.extensions.get
 import org.spongepowered.configurate.objectmapping.FieldDiscoverer
@@ -69,7 +71,13 @@ inline fun <reified T> T.toNode(target: ConfigurationNode) {
     return objectMapperFactory().get<T>().save(this, target)
 }
 
-@PublishedApi internal inline fun <reified T> typeTokenOf() = object : TypeToken<T>() {}
+@OptIn(ExperimentalStdlibApi::class)
+@Suppress("UNCHECKED_CAST")
+@PublishedApi
+internal inline fun <reified T> typeTokenOf(): TypeToken<T> {
+    // An anonymous TypeToken adds wildcards for covariant Kotlin collections such as Set<String>.
+    return TypeToken.get(GenericTypeReflector.box(typeOf<T>().javaType)) as TypeToken<T>
+}
 
 /**
  * A field discoverer that gathers definitions from kotlin `data` classes.
